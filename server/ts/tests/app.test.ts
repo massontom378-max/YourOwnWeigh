@@ -574,8 +574,8 @@ test("reviewed capture can stage users and fixtures without sending a roster", a
             id: 17,
             fn: "Sam",
             sn: "SAM",
-            ht: 1.81,
-            agt: 40,
+            ht: 0.1,
+            agt: 0,
             sx: 0,
             wt: 73,
             cr: 123,
@@ -637,6 +637,12 @@ test("reviewed capture can stage users and fixtures without sending a roster", a
       )?.count,
       1,
     );
+    const importedProfile = await store
+      .asD1()
+      .prepare("SELECT height_cm,age_years FROM users WHERE id=17")
+      .first<{ height_cm: number; age_years: number }>();
+    assert.equal(importedProfile?.height_cm, 10);
+    assert.equal(importedProfile?.age_years, 0);
     const before = await store
       .asD1()
       .prepare("SELECT roster_enabled,settings_ready FROM scales WHERE id=1")
@@ -1137,12 +1143,20 @@ test("a WBS06 user limit counts seed people that were not imported", async () =>
       translateMessage("Enter a date of birth or an age", "de"),
       "Gib ein Geburtsdatum oder ein Alter an",
     );
-    const tooShort = await post("/users", { ...user("Ann"), height_cm: "50" });
+    const tooShort = await post("/users", { ...user("Ann"), height_cm: "9" });
     assert.equal(
       new URL(tooShort.headers.get("location")!, "https://local.test").searchParams.get("notice"),
-      "Height must be between 80 and 250 cm",
+      "Height must be between 10 and 250 cm",
     );
-    assert.equal((await post("/users", user("Alice"))).status, 303);
+    const tooYoung = await post("/users", { ...user("Ann"), age_years: "-0.1" });
+    assert.equal(
+      new URL(tooYoung.headers.get("location")!, "https://local.test").searchParams.get("notice"),
+      "Age must be between 0 and 120 years",
+    );
+    assert.equal(
+      (await post("/users", { ...user("Alice"), height_cm: "10", age_years: "0" })).status,
+      303,
+    );
     const rejected = await post("/users", user("Bob"));
     assert.match(
       new URL(rejected.headers.get("location")!, "https://local.test").searchParams.get("notice")!,
@@ -1380,6 +1394,8 @@ test("US and UK units show and accept heights in feet and inches", async () => {
     assert.match(cmView, /181 cm/);
     // The edit form offers a single centimetres input by default.
     assert.match(cmView, /name="height_cm"/);
+    assert.match(cmView, /name="height_cm" type="number" step="1" min="10" max="250"/);
+    assert.match(cmView, /name="age_years" type="number" step="any" min="0" max="120"/);
     assert.doesNotMatch(cmView, /name="height_ft"/);
 
     // US units switch weights and heights together.

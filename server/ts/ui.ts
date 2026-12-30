@@ -11,6 +11,7 @@ import { readingCandidateIds } from "./recognition.ts";
 import { screenName, type ScreenChoice } from "./screens.ts";
 import { cmToFeet, kgToPounds, kgToStone } from "./units.ts";
 import { WEB_APP_VERSION } from "./version.ts";
+import { USER_PROFILE_LIMITS } from "./user_profile_limits.ts";
 import {
   LOCALES,
   translateMessage,
@@ -515,10 +516,10 @@ function heightField(user: Row | null, unit: string, t: Translate): string {
   const T = (key: MessageKey) => e(t(key));
   const stored = user?.height_cm;
   if (metricHeights(unit))
-    return `<label>${T("users.heightCm")}<input name="height_cm" type="number" step="1" min="80" max="250" value="${e(stored)}" required></label>`;
+    return `<label>${T("users.heightCm")}<input name="height_cm" type="number" step="1" min="${USER_PROFILE_LIMITS.heightCm.min}" max="${USER_PROFILE_LIMITS.heightCm.max}" value="${e(stored)}" required></label>`;
   const known = stored != null;
   const { feet, inches } = cmToFeet(n(stored));
-  return `<label>${T("users.height")}<span class="field-pair"><input name="height_ft" type="number" step="1" min="2" max="8" value="${known ? feet : ""}" aria-label="${T("users.feet")}" required>′<input name="height_in" type="number" step="1" min="0" max="11" value="${known ? inches : ""}" aria-label="${T("users.inches")}" required>″</span></label><input type="hidden" name="height_stored_cm" value="${e(stored)}">`;
+  return `<label>${T("users.height")}<span class="field-pair"><input name="height_ft" type="number" step="1" min="0" max="8" value="${known ? feet : ""}" aria-label="${T("users.feet")}" required>′<input name="height_in" type="number" step="1" min="0" max="11" value="${known ? inches : ""}" aria-label="${T("users.inches")}" required>″</span></label><input type="hidden" name="height_stored_cm" value="${e(stored)}">`;
 }
 /** Recognition weight in the chosen unit. Pounds are rounded, so the form also
  * carries the stored kilograms: saving it unchanged must not move the weight. */
@@ -554,7 +555,7 @@ function personFields(
   return `<div class="device-grid"><label>${T("users.name")}<input name="name" value="${e(user?.name)}" required></label><label>${T("users.shortName")}<input name="short_name" value="${e(user?.short_name)}" maxlength="3" required></label>
     ${heightField(user, unit, t)}
     <label>${T("users.birthDate")}<input name="birth_date" type="date" value="${e(user?.birth_date)}"></label>
-    <label>${T("users.approxAge")}<input name="age_years" type="number" step="any" min="1" max="120" value="${e(user?.age_years)}"></label>
+    <label>${T("users.approxAge")}<input name="age_years" type="number" step="any" min="${USER_PROFILE_LIMITS.ageYears.min}" max="${USER_PROFILE_LIMITS.ageYears.max}" value="${e(user?.age_years)}"></label>
     <label>${T("users.sex")}<select name="sex">${option(0, t("users.male"), user?.sex ?? 0)}${option(1, t("users.female"), user?.sex ?? 0)}</select></label>
     ${weightField(user, unit, t)}${
       bodyTypeOn

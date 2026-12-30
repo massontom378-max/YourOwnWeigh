@@ -10,6 +10,7 @@ import { isLanguagePreference } from "./i18n.ts";
 import { isHealthSyncMetric, validateStoredMetrics } from "./metrics.ts";
 import { SCALE_MODELS } from "./models.ts";
 import { screenIds } from "./screens.ts";
+import { USER_PROFILE_LIMITS } from "./user_profile_limits.ts";
 type Row = Record<string, string | number | null>;
 const columns: Record<string, string[]> = {
   settings: "key value".split(" "),
@@ -386,8 +387,8 @@ function parse(raw: string): Backup {
       !/^[A-Za-z0-9]{1,3}$/.test(String(r.short_name)) ||
       ![0, 1].includes(Number(r.sex)) ||
       ![0, 1].includes(Number(r.active)) ||
-      Number(r.height_cm) < 80 ||
-      Number(r.height_cm) > 250 ||
+      Number(r.height_cm) < USER_PROFILE_LIMITS.heightCm.min ||
+      Number(r.height_cm) > USER_PROFILE_LIMITS.heightCm.max ||
       Number(r.reference_weight_kg) < 2 ||
       Number(r.reference_weight_kg) > 500 ||
       (r.reference_weight_at !== null &&

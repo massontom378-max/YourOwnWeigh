@@ -345,6 +345,26 @@ test("recognition measurement time survives backup and older backups default it 
       stageBackup(store.asD1(), JSON.stringify(invalid), "admin"),
       /Invalid user profile/,
     );
+    const shortProfile = structuredClone(backup);
+    shortProfile.sections.users[0].height_cm = 10;
+    const shortStage = await stageBackup(
+      store.asD1(),
+      JSON.stringify(shortProfile),
+      "admin",
+    );
+    await commitBackup(
+      store.asD1(),
+      shortStage.id,
+      shortStage.digest,
+      "admin",
+      "replace",
+      false,
+    );
+    assert.equal(
+      (await store.prepare("SELECT height_cm FROM users WHERE id=101").first<any>())
+        .height_cm,
+      10,
+    );
     for (const legacy of [false, true]) {
       const copy = structuredClone(backup);
       if (legacy) delete copy.sections.users[0].reference_weight_at;
