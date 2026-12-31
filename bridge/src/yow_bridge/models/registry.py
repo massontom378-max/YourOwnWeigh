@@ -88,6 +88,31 @@ MODELS: dict[str, ModelSpec] = {
         hostname_limit=48,
         display="Body Smart",
     ),
+    "WBS16": ModelSpec(
+        transport="ble",
+        name=re.compile(r".*\ABody Fit\Z"),
+        bootloader=2,
+        hardware=0xFFFFFF,
+        require_modern=True,
+        mtu=20,
+        export_format="YOW-BLE-device-v1",
+        owner_firmware=(100, 101, 102, 103),
+        known_firmware=(1311, 100, 101, 102, 103),
+        hostname_limit=48,
+        display="Body Fit",
+    ),
+       
+     
+
+
+
+
+
+
+
+
+       
+   
     "WBS03": ModelSpec(
         transport="classic",
         name=re.compile(r"WS-?30", re.IGNORECASE),
